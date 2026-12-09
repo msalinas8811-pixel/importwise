@@ -575,3 +575,11 @@ body{background:var(--bg);min-height:100vh}
  .grid>.f>label{align-self:end}
  .grid>.f>.lk.sm{margin-top:0;justify-self:start}
 }
+/* iPhone (Safari): el campo de fecha tiene ancho propio y texto centrado; se ajusta a su columna */
+input[type=date].in,input[type=time].in{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:42px}
+input[type=date].in::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date].in::-webkit-calendar-picker-indicator{margin-left:auto}
+/* respaldo para navegadores sin «subgrid» (iOS 15 o anterior): etiquetas de dos líneas alineadas abajo */
+@supports not (grid-template-rows:subgrid){
+ @media (min-width:421px) and (max-width:860px){.grid>.f>label{min-height:2.7em;display:flex;align-items:flex-end;line-height:1.35}}
+}
