@@ -296,12 +296,45 @@ function segTab(P){
  <section class="sec"><header><span class="sn">${I.cal}</span><div><h3>${t("Historial")}</h3></div></header><ul class="hist">${(P.hist||[]).slice().reverse().map(h=>`<li><i></i><b>${esc(t((STAGES.find(z=>z[0]===h.s)||[0,h.s==="cancelada"?"Cancelada":h.s])[1]))}</b><small>${new Date(h.at).toLocaleString(LOC(),{dateStyle:"medium",timeStyle:"short"})}</small></li>`).join("")}</ul></section>`;
 }
 /* ---------- Pagos ---------- */
-function paySummary(P){const tt=invoiceTotal(P),p=paid(P),pc=tt?Math.min(100,p/tt*100):0;
- return`<div class="paysum"><div><small>${t("Monto de la factura del proveedor")}</small><b class="num">${money(tt)}</b></div><div><small>${t("Pagado")}</small><b class="num pos">${money(p)}</b></div><div><small>${t("Saldo")}</small><b class="num ${tt-p>0.005?"warn":""}">${money(tt-p)}</b></div></div><div class="cbar big"><i style="transform:scaleX(${pc/100})"></i></div><small class="hint">${t("{0}% pagado",pc.toFixed(0))} · ${num(P.disc)>0?t("El monto viene del FOB con descuento del costeo o de la factura que escribas en Seguimiento."):t("El monto viene del FOB del costeo o de la factura que escribas en Seguimiento.")}</small>`}
-function payTab(P){
- return`<section class="sec"><header><span class="sn">${I.cash}</span><div><h3>${t("Pagos al proveedor")}</h3><p>${t("Anticipos y saldos de la factura de compra.")}</p></div><button class="btn pri sm" data-a="addPay">${I.plus}${t("Registrar pago")}</button></header><div id="paySum">${paySummary(P)}</div>
- ${(P.payments||[]).length?`<div class="tw"><table class="tbl"><thead><tr><th>${t("Fecha")}</th><th>${t("Método")}</th><th>${t("Nota")}</th><th class="r">${t("Monto")}</th><th></th></tr></thead><tbody>${P.payments.map((p,i)=>`<tr><td><input class="in" type="date" data-k="payments.${i}.date" value="${esc(p.date)}" aria-label="${t("Fecha del pago")}"></td><td><select class="in" data-k="payments.${i}.method">${PAY_METHODS.map(m=>`<option value="${m}" ${p.method===m?"selected":""}>${t(m)}</option>`).join("")}</select></td><td><input class="in" data-k="payments.${i}.note" value="${esc(p.note)}" placeholder="${t("Ej. Anticipo 30%")}" aria-label="${t("Nota")}"></td><td class="r"><div class="mi"><span>${esc(DB.cfg.currency)}</span><input class="in num" type="number" min="0" step="0.01" data-k="payments.${i}.amount" value="${esc(p.amount)}" aria-label="${t("Monto")}"></div></td><td class="r"><button class="btn ghost sm danger" data-a="rmPay" data-i="${i}" aria-label="${t("Eliminar pago")}">${I.trash}</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty sm">${I.cash}<p>${t("Sin pagos registrados.")}</p></div>`}</section>`;
+const PMI={"Transferencia":ic('<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>'),"Carta de crédito":ic('<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h3"/><circle cx="16" cy="17" r="1.6"/>'),"Tarjeta":ic('<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>'),"Efectivo":I.cash,"Otro":ic('<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>')};
+const pIcon=m=>PMI[m]||PMI["Otro"];
+function ring(pc,sz=112){const r=(sz-12)/2,c=2*Math.PI*r;return`<svg class="ring" viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" class="rb"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" class="rf" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,pc))}"/></svg>`}
+function paySummary(P){const tt=invoiceTotal(P),p=paid(P),bal=tt-p,pc=tt?p/tt:0,done=bal<=0.005&&tt>0;
+ return`<div class="pcard ${done?"done":""}"><div class="pring">${ring(pc)}<b class="num">${Math.round(Math.min(1,pc)*100)}%</b><small>${t("pagado")}</small></div>
+  <div class="pmain"><small>${done?t("Pagado al 100%"):t("Saldo pendiente")}</small><b class="num">${money(Math.max(0,bal))}</b>
+   <dl><div><dt>${t("Factura del proveedor")}</dt><dd class="num">${money(tt)}</dd></div><div><dt>${t("Pagado")}</dt><dd class="num">${money(p)}</dd></div><div><dt>${t("Pagos")}</dt><dd class="num">${(P.payments||[]).filter(x=>num(x.amount)>0).length}</dd></div></dl></div></div>
+ <p class="hint">${num(P.disc)>0?t("El monto viene del FOB con descuento del costeo o de la factura que escribas en Seguimiento."):t("El monto viene del FOB del costeo o de la factura que escribas en Seguimiento.")}</p>`}
+function payTab(P){const L=(P.payments||[]).map((x,i)=>({...x,i})).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ return`<section class="sec"><header><span class="sn">${I.cash}</span><div><h3>${t("Pagos al proveedor")}</h3><p>${t("Anticipos y saldos de la factura de compra.")}</p></div><button class="btn pri sm" data-a="addPay">${I.plus}${t("Registrar pago")}</button></header><div id="paySum">${paySummary(P)}</div></section>
+ <section class="sec"><header><span class="sn">${I.cal}</span><div><h3>${t("Historial de pagos")}</h3><p>${t("Toca un pago para editarlo.")}</p></div></header>
+ ${L.length?`<ol class="ptl">${L.map((x,k)=>`<li class="${V.newPay===x.id?"new":""}"><button type="button" class="pitem" data-a="editPay" data-i="${x.i}" aria-label="${t("Editar pago {0}",k+1)}">
+   <span class="pic">${pIcon(x.method)}</span>
+   <span class="pinfo"><small>${t("Pago {0}",k+1)} · ${dLabel(x.date)}</small><b class="num">${money(num(x.amount)||0)}</b><span class="pmeta"><em>${esc(t(x.method||"Otro"))}</em>${x.note?`<span>${esc(x.note)}</span>`:""}</span></span>
+   <span class="pgo">${I.arrow}</span></button></li>`).join("")}</ol>`:`<div class="empty sm">${I.cash}<p>${t("Sin pagos registrados.")}</p><button class="btn pri" data-a="addPay">${I.plus}${t("Registrar pago")}</button></div>`}</section>`;
 }
+function payForm(P,i){
+ const ed=i!=null,x=ed?P.payments[i]:{date:today(),amount:"",method:"Transferencia",note:""};
+ const tt=invoiceTotal(P),other=paid(P)-(ed?num(x.amount)||0:0),left=Math.max(0,tt-other);
+ const q=[[t("Anticipo 30%"),tt*.3],[t("50%"),tt*.5],[t("Saldo completo"),left]].filter(([,v])=>v>0.004);
+ modal(`<h2>${ed?t("Editar pago"):t("Registrar pago")}</h2><p class="mp">${esc(impName(P))}${supName(P.supplierId)?" · "+esc(supName(P.supplierId)):""}</p>
+ <form id="payF" class="pform">
+  <div class="pf"><label for="pf-a">${t("¿Cuánto pagaste?")}</label><div class="mi big"><span>${esc(DB.cfg.currency)}</span><input class="in num" id="pf-a" name="amount" type="number" inputmode="decimal" min="0" step="0.01" required value="${esc(x.amount)}" placeholder="0.00"></div>
+   <div class="qa">${q.map(([l,v])=>`<button type="button" data-q="${(Math.round(v*100)/100).toFixed(2)}">${l}<small class="num">${money(v)}</small></button>`).join("")}</div></div>
+  <div class="pf"><label for="pf-d">${t("Fecha del pago")}</label><input class="in" id="pf-d" name="date" type="date" required value="${esc(x.date||today())}"></div>
+  <fieldset class="pf"><legend>${t("Método")}</legend><div class="pm">${PAY_METHODS.map(m=>`<label class="pmo"><input type="radio" name="method" value="${m}" ${x.method===m?"checked":""}><span>${pIcon(m)}${t(m)}</span></label>`).join("")}</div></fieldset>
+  <div class="pf"><label for="pf-n">${t("Nota")} <small>(${t("Opcional")})</small></label><input class="in" id="pf-n" name="note" maxlength="80" value="${esc(x.note)}" placeholder="${t("Ej. Anticipo 30%")}"></div>
+  <div class="pprev" id="pPrev"></div>
+  <div class="mact">${ed?`<button type="button" class="btn ghost danger" data-a="rmPay" data-i="${i}">${I.trash}${t("Eliminar")}</button>`:""}<span class="sp"></span><button type="button" class="btn ghost" data-a="close">${t("Cancelar")}</button><button class="btn pri">${I.check}${t("Guardar pago")}</button></div>
+ </form>`);
+ const f=$("#payF"),prev=()=>{const a=num(f.amount.value)||0,np=other+a,pc=tt?Math.min(1,np/tt):0,b=tt-np;
+  $("#pPrev").innerHTML=`<div class="pr1"><span>${t("Con este pago")}</span><b class="num">${t("{0} de {1}",money(np),money(tt))}</b></div><div class="cbar"><i style="transform:scaleX(${pc})"></i></div><div class="pr1 sm"><span>${b<-0.005?t("Pagas {0} de más",money(-b)):t("Saldo después del pago")}</span><b class="num ${b<-0.005?"neg":""}">${money(Math.max(0,b))}</b></div>`};
+ prev();f.amount.addEventListener("input",prev);
+ f.querySelectorAll("[data-q]").forEach(bq=>bq.onclick=()=>{f.amount.value=bq.dataset.q;prev();f.amount.focus()});
+ f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));if(!(num(d.amount)>0)){f.amount.focus();toast(t("Escribe un monto mayor que 0."));return}
+  P.payments=P.payments||[];if(ed)Object.assign(P.payments[i],d);else{const n={id:"p-"+uid(),...d};P.payments.push(n);V.newPay=n.id}
+  touch(P);closeModal();render();toast(ed?t("Pago actualizado"):t("Pago registrado"));setTimeout(()=>{V.newPay=null},600)};
+ setTimeout(()=>f.amount.focus(),60)}
+
 /* ---------- Notas ---------- */
 function notesTab(P){
  return`<section class="sec"><header><span class="sn">${I.note}</span><div><h3>${t("Notas")}</h3><p>${t("Acuerdos con el proveedor, control de calidad, pendientes.")}</p></div></header><textarea class="in ta" data-k="notes" rows="6" placeholder="${t("Escribe aquí…")}">${esc(P.notes)}</textarea></section>
@@ -459,8 +492,9 @@ document.addEventListener("click",e=>{
  if(a==="stNext"||a==="stBack"){const i=stIdx(P)+(a==="stNext"?1:-1),s=STAGES[i][0];P.status=s;(P.hist=P.hist||[]).push({s,at:new Date().toISOString()});if(s==="orden"&&!P.po)P.po=nextNum("PO");if(s==="recibida"&&P.ship&&!P.ship.arrived)P.ship.arrived=today();touch(P);render();toast(t("Etapa: {0}",t(STAGES[i][1])));return}
  if(a==="cancel"){confirmBox(t("Cancelar importación"),t("Quedará marcada como cancelada. Puedes reactivarla después."),()=>{P.prev=P.status;P.status="cancelada";P.hist.push({s:"cancelada",at:new Date().toISOString()});touch(P);render()},t("Cancelar importación"));return}
  if(a==="unCancel"){P.status=P.prev||"analisis";P.hist.push({s:P.status,at:new Date().toISOString()});touch(P);render();return}
- if(a==="addPay"){(P.payments=P.payments||[]).push({id:"p-"+uid(),date:today(),amount:"",method:"Transferencia",note:""});touch(P);render();const L=$$('[data-k$=".amount"]');L[L.length-1].focus();return}
- if(a==="rmPay"){P.payments.splice(+b.dataset.i,1);touch(P);render();return}
+ if(a==="addPay")return payForm(P);
+ if(a==="editPay")return payForm(P,+b.dataset.i);
+ if(a==="rmPay"){const i=+b.dataset.i,x=P.payments[i];confirmBox(t("Eliminar pago"),t("Se borrará el pago de {0} del {1}.",money(num(x.amount)||0),dLabel(x.date)),()=>{P.payments.splice(i,1);touch(P);render();toast(t("Pago eliminado"))});return}
  if(a==="addDoc"){(P.docs=P.docs||[]).push({label:"",url:""});touch(P);render();const L=$$('[data-k$=".label"]');L[L.length-1].focus();return}
  if(a==="rmDoc"){P.docs.splice(+b.dataset.i,1);touch(P);render();return}
  if(a==="newSup")return supForm();
