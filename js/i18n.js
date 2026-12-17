@@ -607,5 +607,9 @@ const EN={
 "Los pagos se registran cuando la importación tiene orden de compra.":"Payments are recorded once the import has a purchase order.",
 "Aún sin orden de compra":"No purchase order yet",
 "Los pagos al proveedor se registran cuando la importación pasa a «Orden de compra».":"Supplier payments are recorded once the import moves to “Purchase order”.",
-"Ir a seguimiento":"Go to tracking"
+"Ir a seguimiento":"Go to tracking",
+"Apariencia":"Appearance",
+"Elige entre el tema claro de cristal o el oscuro.":"Choose the light glass theme or the dark one.",
+"Claro":"Light",
+"Oscuro":"Dark"
 };

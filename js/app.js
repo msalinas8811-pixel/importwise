@@ -504,6 +504,7 @@ function supForm(s){s=s||{id:"",name:"",country:"China",contact:"",phone:"",emai
 function cfgView(){const c=DB.cfg;
  return`<div class="phead"><div><h1>${t("Ajustes")}</h1><p class="psub">${t("Tu empresa, impuestos y contenedores")}</p></div></div>
  <section class="sec"><header><span class="sn">${I.globe}</span><div><h3>${t("Idioma")}</h3><p>${t("Cambia el idioma de toda la app. Tus datos no cambian.")}</p></div>${langSw()}</header></section>
+ <section class="sec"><header><span class="sn">${HI.sun}</span><div><h3>${t("Apariencia")}</h3><p>${t("Elige entre el tema claro de cristal o el oscuro.")}</p></div><div class="seg2" role="group" aria-label="${t("Apariencia")}">${[["light","Claro"],["dark","Oscuro"]].map(([k,l])=>`<button type="button" data-setth="${k}" aria-pressed="${(DB.cfg.theme||"light")===k}" class="${(DB.cfg.theme||"light")===k?"on":""}">${t(l)}</button>`).join("")}</div></header></section>
  <section class="sec"><header><span class="sn">${I.cog}</span><div><h3>${t("Empresa e impuestos")}</h3><p>${t("Se usan en todos los costeos nuevos. Cada importación puede cambiar su IVA.")}</p></div></header><div class="grid">
   ${fld(t("Nombre de la empresa"),`<input class="in" data-c="company" value="${esc(c.company)}" maxlength="80">`)}${fld(t("Tu nombre (para el saludo)"),`<input class="in" data-c="user" value="${esc(c.user||"")}" maxlength="40" placeholder="${t("Opcional")}">`)}
   ${fld(t("País"),`<input class="in" data-c="country" value="${esc(c.country)}" maxlength="40">`)}${fld(t("Símbolo de moneda"),`<input class="in" data-c="currency" value="${esc(c.currency)}" maxlength="4">`)}
@@ -514,6 +515,9 @@ function cfgView(){const c=DB.cfg;
  <section class="sec"><header><span class="sn">${I.down}</span><div><h3>${t("Copia de seguridad")}</h3><p>${t("Tus datos están guardados en este equipo. Descarga una copia con frecuencia o pásala a otro equipo.")}</p></div></header>
   <div class="tacts left"><button class="btn" data-a="backup">${I.down}${t("Descargar copia")}</button><label class="btn ghost">${I.up}${t("Restaurar copia")}<input type="file" accept="application/json" id="restore" hidden></label><button class="btn ghost" data-a="demo">${t("Cargar datos de ejemplo")}</button><button class="btn ghost danger" data-a="wipe">${I.trash}${t("Borrar todo")}</button></div></section>`;
 }
+
+/* ---------- Tema claro / oscuro ---------- */
+function setTheme(th){const l=document.getElementById("lightcss");if(l)l.disabled=th==="dark";const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=th==="dark"?"#050F21":"#E4EEF9";document.documentElement.dataset.mode=th}
 
 /* ---------- Modal y avisos ---------- */
 function modal(html){closeModal();const m=document.createElement("div");m.className="mod";m.innerHTML=`<div class="mbg" data-a="close"></div><div class="mbox" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(m);document.addEventListener("keydown",escClose)}
@@ -551,6 +555,7 @@ document.addEventListener("change",e=>{const el=e.target;
 document.addEventListener("click",e=>{
  const lg=e.target.closest("[data-lang]");if(lg){DB.cfg.lang=lg.dataset.lang;setLang(lg.dataset.lang);persist(true);V.prev=V.route;cvFirst=false;render();return}
  const o=e.target.closest("tr[data-open]");if(o&&!e.target.closest("a,button,input")){go("#/imp/"+o.dataset.open);return}
+ const th=e.target.closest("[data-setth]");if(th){DB.cfg.theme=th.dataset.setth;setTheme(DB.cfg.theme);persist(true);render();return}
  const gn=e.target.closest("[data-goneed]");if(gn){const P=P_(),L=needsUpTo(P,stIdx(P)+1);goField(P,L[+gn.dataset.goneed]);return}
  const kb=e.target.closest("[data-kpi]");if(kb){kpiSheet(kb.dataset.kpi);return}
  const f=e.target.closest("[data-f]");if(f){V.filter=f.dataset.f;render();return}
@@ -595,6 +600,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"){const r=e.target.clo
 /* ---------- Arranque ---------- */
 onSaved=ok=>{const s=$("#saveSt"),d=$("#saveDot");if(s)s.innerHTML=ok?`${I.check}${t("Guardado en este equipo")}`:t("No se pudo guardar");if(d)d.classList.toggle("bad",!ok);if(s){s.classList.remove("blink");void s.offsetWidth;s.classList.add("blink")}};
 const had=load();
+setTheme(DB.cfg.theme||"light");
 setLang(DB.cfg.lang||((navigator.language||"es").toLowerCase().startsWith("en")?"en":"es"));
 if(!had){seedDemo();seedOps();if(LANG==="en")DB.cfg.company=t("Mi empresa importadora")}
 window.addEventListener("hashchange",route);

@@ -1,0 +1,156 @@
+/* ImportWise · Tema claro de cristal (predeterminado)
+   Cielo de puerto de día: fondo azul claro con resplandores, tarjetas de cristal blanco esmerilado,
+   texto azul marino y los mismos acentos turquesa y naranja. Se desactiva al elegir el tema oscuro. */
+:root{
+ color-scheme:light;
+ --bg:#E4EEF9;--surf:#FFFFFF;--surf2:rgba(255,255,255,.55);--line:rgba(11,37,64,.09);--line2:rgba(11,37,64,.16);
+ --ink:#0B2540;--ink2:#3D5574;--mut:#6A7F9B;
+ --cy:#0891B2;--cy2:#0EA5E9;--cyS:rgba(8,145,178,.12);
+ --or2:#D9570C;--orS:rgba(242,107,29,.12);
+ --ok:#059669;--okS:rgba(16,185,129,.13);--bad:#DC2626;--badS:rgba(239,68,68,.11);
+ --warn:#B45309;--warnS:rgba(245,158,11,.15);--blue:#1D4ED8;--blueS:rgba(59,130,246,.12);
+ --card:rgba(255,255,255,.66);--card2:rgba(255,255,255,.48);--gb:rgba(255,255,255,.9);--hi:rgba(255,255,255,.95);
+ --gl:rgba(255,255,255,.55);--glb:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.52));
+ --sh:inset 0 1px 0 rgba(255,255,255,.95),0 1px 2px rgba(16,64,120,.06),0 18px 40px -24px rgba(16,64,120,.42);
+ --blur:blur(20px) saturate(170%);
+}
+html,body{background:var(--bg)}
+body{color:var(--ink)}
+::selection{background:rgba(8,145,178,.22)}
+/* fondo: cielo claro con brillos que se mueven despacio */
+.bgfx{background:radial-gradient(60% 55% at 88% 0%,#BFE3FA 0%,transparent 60%),radial-gradient(55% 50% at 0% 100%,#C9F0F5 0%,transparent 60%),linear-gradient(165deg,#F1F7FE 0%,#DDEBF9 50%,#CFE3F5 100%)}
+.bgfx::after{background:linear-gradient(rgba(11,37,64,.045) 1px,transparent 1px) 0 0/100% 64px,linear-gradient(90deg,rgba(11,37,64,.045) 1px,transparent 1px) 0 0/64px 100%;mask-image:radial-gradient(80% 70% at 60% 30%,#000 30%,transparent 80%)}
+.bgfx i{opacity:.5;filter:blur(80px)}
+.bgfx .b1{background:#7CC4F0}.bgfx .b2{background:#7FE0EC;opacity:.45}.bgfx .b3{background:#FFC9A3;opacity:.35}
+
+/* cristal blanco */
+.card::before,.sec::before,.kpi::after{background:linear-gradient(135deg,rgba(255,255,255,.55),transparent 40%,transparent 70%,rgba(8,145,178,.05))}
+h1,h2,h3,h4{color:var(--ink)}
+.psub,.sec header p,.mp,.hello p,.hsub2{color:var(--ink2)}
+
+/* menú lateral de cristal claro */
+.side{color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.58));border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 24px 50px -26px rgba(16,64,120,.5)}
+.side::after{background:radial-gradient(120% 100% at 0% 100%,rgba(8,145,178,.14),transparent 60%)}
+.side .logo b{color:var(--ink)}
+.side .logo small{color:var(--mut)}
+.side .logo img{box-shadow:0 10px 24px -8px rgba(8,145,178,.55)}
+.snav a{color:var(--ink2)}
+.snav a svg{color:#5B7AA0}
+.snav a:hover{background:rgba(8,145,178,.08);color:var(--ink)}
+.snav a.on{background:linear-gradient(90deg,rgba(14,165,233,.18),rgba(14,165,233,.04));border-color:rgba(8,145,178,.55);color:var(--ink);box-shadow:0 0 20px -6px rgba(14,165,233,.55),inset 0 0 0 1px rgba(255,255,255,.6)}
+.snav a.on svg{color:var(--cy)}
+.side-co{background:rgba(255,255,255,.55);border-color:rgba(11,37,64,.08);color:var(--ink)}
+.side-co small{color:var(--mut)}.side-co b{color:var(--ink)}.save-st{color:var(--ok)}
+
+/* botones y campos */
+.btn{background:rgba(255,255,255,.7);border-color:var(--line2);color:var(--ink)}
+.btn:hover{border-color:rgba(8,145,178,.5);background:rgba(255,255,255,.95)}
+.btn.ghost{background:rgba(255,255,255,.45);border-color:var(--line)}
+.btn.glass-b,.sec .btn.glass-b,.cvisd .btn.glass-b{background:rgba(8,145,178,.1);border-color:rgba(8,145,178,.4);color:#0E5F78}
+.lk{color:var(--cy)}.lk:hover{color:#0E7490}
+.in,.mi{background:rgba(255,255,255,.78);border-color:var(--line2);color:var(--ink)}
+.in::placeholder{color:#8EA0B8}
+.in:focus,.mi:focus-within{border-color:var(--cy2);box-shadow:0 0 0 3px rgba(14,165,233,.18)}
+select.in option{background:#fff;color:var(--ink)}
+.in[readonly],.in:disabled{background:rgba(11,37,64,.04);color:var(--ink2)}
+input[type=date].in::-webkit-calendar-picker-indicator{filter:none}
+.f>label,.pf>label,.pf>legend{color:#2B4566}
+
+/* tablas */
+.tbl th{background:rgba(11,37,64,.04)!important;color:#4A607D}
+.tbl tr[data-open]:hover{background:rgba(8,145,178,.06)}
+.tbl .tot td{background:rgba(8,145,178,.06)}
+.card .tbl td b{color:var(--ink)}
+
+/* estados */
+.st0{background:rgba(100,116,139,.13);color:#475569}
+.st1{background:var(--blueS);color:#1D4ED8}
+.st2{background:rgba(139,92,246,.13);color:#6D28D9}
+.st3{background:rgba(6,182,212,.14);color:#0E7490}
+.st4{background:var(--warnS);color:#B45309}
+.st5{background:var(--okS);color:#047857}
+.stx{background:var(--badS);color:#B91C1C}
+.st::before{box-shadow:none}
+
+/* pasos */
+.flow li::before,.bigflow li::before{background:rgba(11,37,64,.12)}
+.flow li i,.bigflow li i{background:#fff;border-color:rgba(11,37,64,.16);color:#6A7F9B}
+.flow li.now,.bigflow li.now,.bigflow li.done{color:var(--ink)}
+.bigflow li small{color:var(--mut)}
+
+/* indicadores */
+.kpi small{color:var(--ink2)}
+.kpi b,.kpi.ok b{color:var(--ink)}
+.kpi .kx>span{color:var(--mut)}
+.trend{background:var(--okS);color:#047857}.trend.w{background:var(--warnS);color:#B45309}.trend.b{background:var(--badS);color:#B91C1C}
+.kbtn .kgo{color:var(--mut)}
+@media (hover:hover) and (pointer:fine){.kbtn:hover{border-color:rgba(8,145,178,.5);box-shadow:0 0 24px -8px rgba(14,165,233,.55),var(--sh)}}
+.hello .sun{color:#F59E0B;filter:drop-shadow(0 0 10px rgba(245,158,11,.45))}
+
+/* escena del puerto y gráfico */
+.port{border-color:rgba(255,255,255,.9)}
+.port .ptag{background:rgba(255,255,255,.82);border-color:rgba(255,255,255,.95);color:var(--ink)}
+.bars text{fill:#56708F}
+.bars .gl{stroke:rgba(11,37,64,.08)}
+.bars .tip rect{fill:#fff;stroke:rgba(8,145,178,.55)}
+.bars .tip text{fill:var(--ink)}
+
+/* informe, productos y totales: azul luminoso en vez de noche */
+.landed,.pcard,.ptot,.itot,.ksum{background:linear-gradient(135deg,#2F86E8 0%,#155FC0 55%,#0E4A9A 100%);border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 40px -22px rgba(21,95,192,.7);color:#fff}
+.donut::after{background:#1257B0;box-shadow:inset 0 0 14px rgba(0,0,0,.25)}
+.donut small,.lt span,.lg span,.lg small{color:#DCEBFF}
+.itot>span:first-child small,.itot small,.pmain>small,.pmain dt{color:#D6E8FF}
+.m{background:rgba(255,255,255,.6);border-color:var(--line)}
+.m small{color:var(--ink2)}.m b{color:var(--ink)}
+.m.ok b{color:#047857}.m.bad b{color:#B91C1C}
+.prod{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.55));border-color:rgba(255,255,255,.95)}
+.o{background:rgba(255,255,255,.6);border-color:var(--line)}
+.o.big.prof b{color:#047857}.o.big.prof.neg b{color:#B91C1C}
+.dai button{background:rgba(255,255,255,.7);border-color:var(--line2);color:var(--ink2)}
+.note{background:var(--blueS);color:#1E3A8A;border-color:rgba(59,130,246,.25)}
+.how{background:rgba(255,255,255,.5);border-color:var(--line)}
+
+/* contenedores y simulador: escenario azul cielo para que se lea el cristal */
+.ctb{background:rgba(255,255,255,.7);border-color:var(--line2);color:var(--ink)}
+.ctb.on{background:rgba(14,165,233,.12);border-color:var(--cy2)}
+.cvis,.stage{background:radial-gradient(90% 100% at 30% 0%,#4FA6EA 0%,#1D64B8 55%,#0F4386 100%);border:1px solid rgba(255,255,255,.7)}
+.cvisd{background:rgba(255,255,255,.88);border-color:rgba(255,255,255,.95)}
+.sstats{background:rgba(255,255,255,.1)}
+.sline{background:rgba(255,255,255,.6);border-color:var(--line)}
+.sout span{background:rgba(11,37,64,.05)}
+.seg2,.lang{background:rgba(11,37,64,.07)}
+.seg2 button,.lang button{color:var(--ink2)}
+.side .lang button,.mtop .lang button{color:var(--ink2)}
+.cmpr{background:rgba(255,255,255,.55)}.cmpr.on{background:rgba(14,165,233,.1);border-color:var(--cy2)}
+.cmpr .cbar,.cbar{background:rgba(11,37,64,.1)}.cmpr .cbar em{background:var(--ink)}
+
+/* pagos, compras e inventario */
+.pitem,.pline,.mv,.more a,.qa button,.pmo span,.rlist li,.pprev,.orig,.ksheet a{background:rgba(255,255,255,.66);border-color:var(--line)}
+.pmo input:checked+span{background:rgba(14,165,233,.12);border-color:var(--cy2);color:var(--ink)}
+.ptl li::before{box-shadow:0 0 0 3px #fff,0 0 8px rgba(16,185,129,.6)}
+.banner.wait{background:rgba(255,255,255,.6)}
+.pc-note{background:rgba(11,37,64,.05)}
+.tb.intl{color:#1D4ED8}.tb.local{color:#047857}
+.ic-q{color:#047857}.ic-q.low{color:#B45309}
+.ic-c em{color:var(--ink2)}
+.need button{color:var(--ink)}
+.need .nx{color:#B91C1C;background:rgba(239,68,68,.15)}
+.needbox>b{color:#B45309}
+
+/* ventanas y avisos */
+.mbox{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(244,249,255,.9));border:1px solid #fff;box-shadow:0 30px 80px -24px rgba(11,37,64,.55)}
+.mbg{background:rgba(11,37,64,.28)}
+#toast{background:rgba(11,37,64,.88);border-color:rgba(255,255,255,.25);color:#fff}
+
+/* celular */
+.mtop{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.7));border-bottom:1px solid rgba(255,255,255,.95);box-shadow:0 10px 30px -18px rgba(16,64,120,.45)}
+.mtop .logo b{color:var(--ink)}
+.ibtn{background:rgba(11,37,64,.06);color:var(--ink2)}
+.mbar{background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.74))!important;border:1px solid #fff!important;box-shadow:0 18px 40px -14px rgba(16,64,120,.55)!important}
+.mbar a,.mmore{color:#5B7090}
+.mbar a.on,.mmore.on{color:var(--ink)}.mbar a.on svg,.mmore.on svg{color:var(--cy);filter:none}
+/* escena del puerto de día */
+#sk stop:nth-child(1){stop-color:#4FA6EA}#sk stop:nth-child(2){stop-color:#A7D8F7}#sk stop:nth-child(3){stop-color:#FFE3C2}
+#sea stop:nth-child(1){stop-color:#3B8FD8}#sea stop:nth-child(2){stop-color:#1D64B8}
+.scene .waves .w2{fill:#174F95}
+.scene g[fill="#0E2E50"]{fill:#2D6FB5}
