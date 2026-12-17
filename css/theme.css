@@ -49,7 +49,7 @@ h1,h2,h3,h4{color:#F3F8FF}
 
 /* botones y enlaces */
 .btn{background:rgba(120,175,245,.08);border-color:var(--line2);color:var(--ink)}
-.btn:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+@media (hover:hover) and (pointer:fine){.btn:not(.pri):not(.danger-solid):hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}}
 .btn.ghost{background:rgba(120,175,245,.05);border-color:var(--line)}
 .btn.pri{color:#fff;border-color:#FF8A3D;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 24px -6px rgba(242,107,29,.8)}
 .btn.danger,.btn.ghost.danger{color:var(--bad)}
@@ -359,3 +359,7 @@ input[type=date].in::-webkit-calendar-picker-indicator{filter:invert(.85)}
 }
 @media (min-width:861px) and (max-width:1200px){.ebar .eacts .btn span{display:none}.ebar .eacts .btn{padding:0 11px}}
 @media (min-width:861px) and (max-width:1500px){.kpi small{min-height:2.5em;display:flex;align-items:flex-end}}
+/* botón principal: siempre naranja (también al pasar el cursor, al tocarlo y al redibujarse) */
+.btn.pri,.btn.pri:hover,.btn.pri:focus,.btn.pri:active{background:linear-gradient(180deg,#FF8A3D,#E85F12);border-color:#E05A0F;color:#fff}
+@media (hover:hover) and (pointer:fine){.btn.pri:hover{background:linear-gradient(180deg,#FF9650,#F06A1C);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 26px -4px rgba(242,107,29,.85)}}
+.btn.danger-solid,.btn.danger-solid:hover{background:#DC3B3B;border-color:#DC3B3B;color:#fff}

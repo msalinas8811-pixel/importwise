@@ -44,7 +44,7 @@ h1,h2,h3,h4{color:var(--ink)}
 
 /* botones y campos */
 .btn{background:rgba(255,255,255,.7);border-color:var(--line2);color:var(--ink)}
-.btn:hover{border-color:rgba(8,145,178,.5);background:rgba(255,255,255,.95)}
+@media (hover:hover) and (pointer:fine){.btn:not(.pri):not(.danger-solid):hover{border-color:rgba(8,145,178,.5);background:rgba(255,255,255,.95)}}
 .btn.ghost{background:rgba(255,255,255,.45);border-color:var(--line)}
 .btn.glass-b,.sec .btn.glass-b,.cvisd .btn.glass-b{background:rgba(8,145,178,.1);border-color:rgba(8,145,178,.4);color:#0E5F78}
 .lk{color:var(--cy)}.lk:hover{color:#0E7490}
