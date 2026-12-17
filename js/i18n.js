@@ -579,5 +579,10 @@ const EN={
 "Costo final":"Final cost",
 "Utilización":"Utilization",
 "Bultos":"Packages",
-"Tu nombre (para el saludo)":"Your name (for the greeting)"
+"Tu nombre (para el saludo)":"Your name (for the greeting)",
+"ganancia est. {0}":"est. profit {0}",
+"margen {0}%":"margin {0}%",
+"{0} en total":"{0} in total",
+"valor de factura":"invoice value",
+"a proveedores":"to suppliers"
 };
