@@ -548,5 +548,11 @@ const EN={
 "Registrada":"Recorded",
 "Venta":"Sale",
 "Muestra":"Sample",
-"Daño":"Damage"
+"Daño":"Damage",
+"Costo":"Cost",
+"Venta al cliente":"Customer price",
+"Ganancia":"Profit",
+"Totales del inventario":"Inventory totals",
+"Ganancia = precio de venta sin IVA − costo promedio puesto en bodega.":"Profit = sale price excl. VAT − average landed cost.",
+"total {0}":"total {0}"
 };

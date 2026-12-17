@@ -744,3 +744,30 @@ input[type=date].in::-webkit-calendar-picker-indicator{margin-left:auto}
  .banner{flex-wrap:wrap}.banner>div{min-width:200px}
 }
 @media (prefers-reduced-motion:reduce){.banner.go,.icard.new{animation:fade .2s ease both}}
+/* inventario: columnas costo / venta / ganancia (unitario arriba, total abajo) */
+.ihead,.icard,.itot{display:grid;grid-template-columns:64px minmax(0,2.2fr) repeat(3,minmax(110px,1fr));gap:14px;align-items:center}
+.ihead{padding:0 16px 6px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.ihead span:first-child{grid-column:1/3}.ihead span:not(:first-child){text-align:right}
+.ic-c{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:1px}
+.ic-c small{display:none;font-size:11.5px;color:var(--mut);font-weight:600}
+.ic-c b{font-family:var(--disp);font-size:17px;font-weight:700}
+.ic-c em{font-style:normal;font-size:13px;font-weight:700;color:var(--ink2);padding-top:3px;border-top:1px solid var(--line);min-width:70%;text-align:right}
+.ic-c.pos b,.ic-c.pos em{color:var(--ok)}.ic-c.neg b,.ic-c.neg em{color:var(--bad)}
+.itot{margin-top:12px;padding:16px;border-radius:18px;color:#fff;background:radial-gradient(120% 140% at 100% 0,#1C4E80 0,#0B2540 65%);box-shadow:var(--sh)}
+.itot>span:first-child{grid-column:1/3;font-family:var(--disp);font-size:18px;font-weight:700;display:flex;flex-direction:column}
+.itot>span:first-child small{font-family:inherit;font-size:12px;font-weight:500;color:#9DB2CB;margin-top:2px}
+.itot>span:not(:first-child){display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.itot small{font-size:12px;color:#9DC3E6;font-weight:600}.itot b{font-family:var(--disp);font-size:21px;font-weight:700}
+.itot .pos b{color:#7BE0A6}.itot .neg b{color:#FF9B95}
+.istat{grid-template-columns:repeat(5,1fr)}
+@media (max-width:860px){
+ .ihead{display:none}
+ .icard{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;row-gap:10px}
+ .icard .ic-q{grid-column:1}
+ .icard .ic-main{grid-column:2/-1}
+ .icard .ic-c{grid-column:auto;align-items:flex-start;text-align:left;background:var(--surf2);border-radius:12px;padding:8px 10px}
+ .ic-c small{display:block}.ic-c em{text-align:left;min-width:0;width:100%}
+ .itot{grid-template-columns:1fr 1fr 1fr}.itot>span:first-child{grid-column:1/-1}
+ .itot>span:not(:first-child){align-items:flex-start;text-align:left}
+ .istat{grid-template-columns:1fr 1fr}
+}
