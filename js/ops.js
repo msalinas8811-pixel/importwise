@@ -17,11 +17,17 @@ function syncPurchases(){let ch=false;
   else if(pu&&pu.status==="pendiente"){if(!ok){DB.purchases=DB.purchases.filter(x=>x!==pu);ch=true}
    else{const L=JSON.stringify(linesFromImport(P));if(L!==JSON.stringify(pu.lines)||pu.supplierId!==P.supplierId){pu.lines=JSON.parse(L);pu.supplierId=P.supplierId;if(!pu.doc)pu.doc=P.docNum||"";ch=true}}}});
  DB.purchases=DB.purchases.filter(pu=>pu.type!=="intl"||pu.status==="registrada"||DB.imports.some(P=>P.id===pu.importId));
- /* precio de venta: si cambia en la importación, se actualiza en la compra registrada y en el inventario */
+ /* compras registradas: siguen a su importación (costo unitario, cantidad y precio de venta) en compra e inventario */
  DB.purchases.filter(pu=>pu.type==="intl"&&pu.status==="registrada").forEach(pu=>{const P=puImp(pu);if(!P)return;
-  const fresh=linesFromImport(P);
-  pu.lines.forEach(l=>{const f=fresh.find(x=>itemKey(x)===itemKey(l));if(!f||String(f.sale||"")===String(l.sale||""))return;
-   l.sale=f.sale;const it=DB.inv.items.find(x=>x.key===itemKey(l));if(it)it.sale=f.sale;ch=true})});
+  const fresh=linesFromImport(P);if(JSON.stringify(fresh)===JSON.stringify(pu.lines))return;
+  const old=pu.lines,used=new Set(),mv=DB.inv.moves.filter(m=>m.purchaseId===pu.id&&m.type==="in");
+  fresh.forEach((f,i)=>{let o=old.find(x=>!used.has(x)&&itemKey(x)===itemKey(f))||(old[i]&&!used.has(old[i])?old[i]:null);if(o)used.add(o);
+   const it0=o&&DB.inv.items.find(x=>x.key===itemKey(o)),m=mv.find(x=>it0&&x.itemId===it0.id)||(o?mv[old.indexOf(o)]:null);
+   const it=m?DB.inv.items.find(x=>x.id===m.itemId):itemFor(f);
+   if(m){m.qty=num(f.qty);m.cost=num(f.cost)||0;m.date=m.date||pu.date}else DB.inv.moves.push({id:"m-"+uid(),itemId:it.id,date:pu.date,type:"in",qty:num(f.qty),cost:num(f.cost)||0,purchaseId:pu.id,note:""});
+   if(it&&(!o||String(o.sale||"")!==String(f.sale||"")))it.sale=f.sale});
+  old.filter(o=>!used.has(o)).forEach(o=>{const it=DB.inv.items.find(x=>x.key===itemKey(o));if(it)DB.inv.moves=DB.inv.moves.filter(m=>!(m.purchaseId===pu.id&&m.itemId===it.id))});
+  pu.lines=fresh;ch=true});
  if(ch)persist()}
 const canRegister=pu=>pu.status==="pendiente"&&(pu.type==="local"||(puImp(pu)&&puImp(pu).status==="recibida"))&&(pu.lines||[]).some(l=>num(l.qty)>0);
 function itemFor(l){const k=itemKey(l);let it=DB.inv.items.find(x=>x.key===k);
