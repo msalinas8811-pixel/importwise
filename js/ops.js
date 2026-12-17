@@ -17,6 +17,11 @@ function syncPurchases(){let ch=false;
   else if(pu&&pu.status==="pendiente"){if(!ok){DB.purchases=DB.purchases.filter(x=>x!==pu);ch=true}
    else{const L=JSON.stringify(linesFromImport(P));if(L!==JSON.stringify(pu.lines)||pu.supplierId!==P.supplierId){pu.lines=JSON.parse(L);pu.supplierId=P.supplierId;if(!pu.doc)pu.doc=P.docNum||"";ch=true}}}});
  DB.purchases=DB.purchases.filter(pu=>pu.type!=="intl"||pu.status==="registrada"||DB.imports.some(P=>P.id===pu.importId));
+ /* precio de venta: si cambia en la importación, se actualiza en la compra registrada y en el inventario */
+ DB.purchases.filter(pu=>pu.type==="intl"&&pu.status==="registrada").forEach(pu=>{const P=puImp(pu);if(!P)return;
+  const fresh=linesFromImport(P);
+  pu.lines.forEach(l=>{const f=fresh.find(x=>itemKey(x)===itemKey(l));if(!f||String(f.sale||"")===String(l.sale||""))return;
+   l.sale=f.sale;const it=DB.inv.items.find(x=>x.key===itemKey(l));if(it)it.sale=f.sale;ch=true})});
  if(ch)persist()}
 const canRegister=pu=>pu.status==="pendiente"&&(pu.type==="local"||(puImp(pu)&&puImp(pu).status==="recibida"))&&(pu.lines||[]).some(l=>num(l.qty)>0);
 function itemFor(l){const k=itemKey(l);let it=DB.inv.items.find(x=>x.key===k);
