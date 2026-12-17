@@ -2,7 +2,9 @@
 
 Costeo y control de importaciones: cuánto te cuesta cada producto puesto en tu bodega, el seguimiento del embarque y los pagos al proveedor.
 
-## Qué incluye (versión 2)
+## Qué incluye (versión 3)
+- **Compras**: cada importación aprobada crea su compra internacional «por registrar». Cuando la importación queda «Recibida», se registra la compra. También compras locales a proveedores del país.
+- **Inventario**: al registrar una compra, los productos entran con su costo puesto en bodega y el origen de cada ingreso (compra, importación, orden de compra, contenedor, BL, proveedor). Existencias, costo promedio, valor, existencia mínima, salidas y ajustes.
 - **Español e inglés**: botón ES / EN en el menú y en Ajustes.
 - **Simulador de contenedores**: 20' DV, 20' HC, 40' DV, 40' HC, 45' HC, refrigerados (20' RF, 40' RH) y techo abierto (20' OT, 40' OT). Contenedor 3D que se llena por producto, volumen y peso, cuántas cajas caben (prueba las 6 posiciones), comparación entre tamaños y recomendación del más pequeño donde cabe.
 - **Costeo**: contenedor (cualquiera de los anteriores u otra medida), con vista 3D del espacio ocupado, flete y gastos locales repartidos por volumen, DAI por producto, IVA de importación, precio de venta sugerido, ganancia y margen. Usa las mismas fórmulas del módulo de importaciones de Importoys 360.
@@ -26,6 +28,6 @@ y abre la dirección que muestra. (También se puede publicar en Cloudflare Page
 ## Archivos
 - index.html · manifest.json · sw.js (sin internet)
 - css/app.css
-- js/calc.js (fórmulas) · js/i18n.js (idiomas) · js/store.js (datos y medidas de contenedores) · js/app.js (pantallas)
+- js/calc.js (fórmulas) · js/i18n.js (idiomas) · js/ops.js (compras e inventario) · js/store.js (datos y medidas de contenedores) · js/app.js (pantallas)
 - img/icon.svg · icon-192.png · icon-512.png (logo)
 - fonts/ (Bricolage Grotesque y Plus Jakarta Sans, licencia SIL OFL)

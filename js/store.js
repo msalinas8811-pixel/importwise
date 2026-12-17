@@ -31,9 +31,9 @@ function newImport(){return{id:"i-"+uid(),num:"",date:today(),desc:"",supplierId
  imp:{freight:"",broker:"",transport:"",unload:"",other:""},lines:[blankLine()],status:"analisis",hist:[{s:"analisis",at:new Date().toISOString()}],
  po:"",ship:{line:"",bl:"",cont:"",state:"",etd:"",eta:"",arrived:""},invoice:"",payments:[],notes:"",docs:[],created:new Date().toISOString(),updated:new Date().toISOString()}}
 
-const DB={cfg:{...DEF_CFG},imports:[],suppliers:[],seq:{IMP:0,PO:0},sim:null};
+const DB={cfg:{...DEF_CFG},imports:[],suppliers:[],seq:{IMP:0,PO:0,COM:0},sim:null,purchases:[],inv:{items:[],moves:[]}};
 const SIM_DEF=()=>({type:"40hc",mode:"box",lines:[{id:"c-"+uid(),name:t("Caja carro montable"),l:"108",w:"62",h:"48",qty:"120",kg:"21",cbm:""},{id:"c-"+uid(),name:t("Caja moto eléctrica"),l:"78",w:"40",h:"45",qty:"150",kg:"9",cbm:""}]});
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d){Object.assign(DB,d);DB.cfg={...DEF_CFG,...d.cfg,containers:{...DEF_CFG.containers,...(d.cfg||{}).containers}};return true}}catch(e){}return false}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d){Object.assign(DB,d);DB.purchases=d.purchases||[];DB.inv={items:[],moves:[],...(d.inv||{})};DB.seq={COM:0,...DB.seq};DB.cfg={...DEF_CFG,...d.cfg,containers:{...DEF_CFG.containers,...(d.cfg||{}).containers}};return true}}catch(e){}return false}
 let saveT=null,onSaved=null;
 function persist(now){clearTimeout(saveT);const go=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB));onSaved&&onSaved(true)}catch(e){onSaved&&onSaved(false)}};if(now)go();else saveT=setTimeout(go,350)}
 function nextNum(k){DB.seq[k]=(DB.seq[k]||0)+1;return k+"-"+String(DB.seq[k]).padStart(4,"0")}

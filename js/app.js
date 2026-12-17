@@ -65,21 +65,23 @@ function route(){
 }
 
 /* ---------- Armazón ---------- */
-const NAV=[["inicio","Inicio",I.home],["importaciones","Importaciones",I.ship],["simulador","Simulador",I.cube],["proveedores","Proveedores",I.users],["ajustes","Ajustes",I.cog]];
+const NAV=[["inicio","Inicio",I.home],["importaciones","Importaciones",I.ship],["compras","Compras",OI.buy],["inventario","Inventario",OI.inv],["simulador","Simulador",I.cube],["proveedores","Proveedores",I.users],["ajustes","Ajustes",I.cog]];
+const NAVMAP={imp:"importaciones",compra:"compras",item:"inventario"};
 const langSw=()=>`<div class="lang" role="group" aria-label="${t("Idioma")}">${[["es","ES"],["en","EN"]].map(([k,l])=>`<button type="button" data-lang="${k}" aria-pressed="${LANG===k}" class="${LANG===k?"on":""}">${l}</button>`).join("")}</div>`;
 function shell(inner){
- const cur=V.route==="imp"?"importaciones":V.route;
+ const cur=NAVMAP[V.route]||V.route;
  return`<aside class="side glass-d"><a class="brand" href="#/inicio" aria-label="ImportWise">${logo()}</a>
   <button class="btn pri full newb" data-a="new">${NEWI}${t("Nueva importación")}</button>
   <nav class="snav">${NAV.map(([k,l,i])=>`<a href="#/${k}" class="${cur===k?"on":""}" ${cur===k?'aria-current="page"':""}>${i}<span>${t(l)}</span></a>`).join("")}</nav>
   <div class="side-co">${langSw()}<small>${t("Empresa")}</small><b>${esc(DB.cfg.company)}</b><span class="save-st" id="saveSt">${I.check}${t("Guardado en este equipo")}</span></div></aside>
  <header class="mtop glass-d"><a class="brand" href="#/inicio">${logo()}</a><span class="mtr">${langSw()}<a class="ibtn" href="#/ajustes" aria-label="${t("Ajustes")}">${I.cog}</a><span class="save-dot" id="saveDot" title="${t("Guardado")}"></span></span></header>
  <main class="main ${V.prev!==V.route?"enter":""}" id="main">${inner}</main>
- <nav class="mbar glass">${NAV.slice(0,2).map(([k,l,i])=>`<a href="#/${k}" class="${cur===k?"on":""}">${i}<span>${t(l)}</span></a>`).join("")}<button class="mfab" data-a="new" aria-label="${t("Nueva importación")}">${NEWI}</button>${NAV.slice(2,4).map(([k,l,i])=>`<a href="#/${k}" class="${cur===k?"on":""}">${i}<span>${t(l)}</span></a>`).join("")}</nav>`;
+ <nav class="mbar glass">${NAV.slice(0,2).map(([k,l,i])=>`<a href="#/${k}" class="${cur===k?"on":""}">${i}<span>${t(l)}</span></a>`).join("")}<button class="mfab" data-a="new" aria-label="${t("Nueva importación")}">${NEWI}</button>${NAV.slice(2,4).map(([k,l,i])=>`<a href="#/${k}" class="${cur===k?"on":""}">${i}<span>${t(l)}</span></a>`).join("")}<button class="mmore ${["simulador","proveedores","ajustes"].includes(cur)?"on":""}" data-op="more">${OI.more}<span>${t("Más")}</span></button></nav>`;
 }
 function logo(){return`<span class="logo"><img src="img/icon.svg" width="36" height="36" alt=""><b>Import<em>Wise</em></b></span>`}
 function render(){
- const v=V.route==="imp"?editor():V.route==="importaciones"?listView():V.route==="simulador"?simView():V.route==="proveedores"?supView():V.route==="ajustes"?cfgView():homeView();
+ syncPurchases();
+ const v=V.route==="compras"?comprasView():V.route==="compra"?compraView():V.route==="inventario"?invView():V.route==="item"?itemView():V.route==="imp"?editor():V.route==="importaciones"?listView():V.route==="simulador"?simView():V.route==="proveedores"?supView():V.route==="ajustes"?cfgView():homeView();
  $("#app").innerHTML=shell(v);
  if(V.route==="imp")upd();
  if(V.route==="simulador")simUpd(true);
@@ -126,8 +128,12 @@ function homeView(){
   <section class="card"><header class="ch"><h2>${I.ship}${t("Próximas llegadas")}</h2></header>${eta.length?`<ul class="rows">${eta.map(P=>{const d=Math.round((new Date(P.ship.eta+"T12:00:00")-new Date())/864e5);return`<li><a href="#/imp/${P.id}/seg"><span class="rt"><b>${esc(impName(P))}</b><small>${esc(P.ship.line||t("Naviera sin indicar"))} · ${esc(P.ship.state?t(P.ship.state):stLabel(P))}</small></span><span class="rv"><b>${dLabel(P.ship.eta)}</b><small class="${d<0?"neg":""}">${d<0?t("hace {0} días",-d):d===0?t("hoy"):t("en {0} días",d)}</small></span></a></li>`}).join("")}</ul>`:`<div class="empty">${I.ship}<p>${t("Sin embarques en camino. Cuando marques una importación «En tránsito» y escribas la llegada estimada, aparece aquí.")}</p></div>`}</section>
   <section class="card"><header class="ch"><h2>${I.cash}${t("Pagos pendientes a proveedores")}</h2></header>${pend.length?`<ul class="rows">${pend.map(P=>{const tt=invoiceTotal(P),p=paid(P);return`<li><a href="#/imp/${P.id}/pagos"><span class="rt"><b>${esc(impName(P))}</b><small>${esc(supName(P.supplierId)||t("Sin proveedor"))} · ${t("pagado {0} de {1}",money(p),money(tt))}</small><i class="pbar"><i style="transform:scaleX(${Math.min(1,tt?p/tt:0)})"></i></i></span><span class="rv"><b class="num">${money(tt-p)}</b><small>${t("saldo")}</small></span></a></li>`}).join("")}</ul>`:`<div class="empty">${I.cash}<p>${t("No hay saldos pendientes. Los pagos se controlan desde cada importación con orden de compra.")}</p></div>`}</section>
  </div>
+ ${opsHome()}
  <section class="card"><header class="ch"><h2>${I.box}${t("Movimiento reciente")}</h2><a class="lk" href="#/importaciones">${t("Ver todas")} ${I.arrow}</a></header>${recent.length?impTable(recent):`<div class="empty">${I.container}<p>${t("Aún no tienes importaciones. Crea la primera para calcular el costo de cada producto puesto en tu bodega.")}</p><button class="btn pri" data-a="new">${I.plus}${t("Crear importación")}</button></div>`}</section>`;
 }
+function opsHome(){const pend=DB.purchases.filter(x=>x.status==="pendiente"),T=invTotals();
+ return`<div class="g2"><section class="card"><header class="ch"><h2>${OI.buy}${t("Compras por registrar")}</h2><a class="lk" href="#/compras">${t("Ver compras")} ${I.arrow}</a></header>${pend.length?`<ul class="rows">${pend.slice(0,4).map(pu=>{const P=puImp(pu),ok=canRegister(pu);return`<li><a href="#/compra/${pu.id}"><span class="rt"><b>${esc(P?impName(P):t("Compra local"))}</b><small>${esc(pu.num)} · ${pu.type==="intl"?t("Internacional"):t("Local")}${P?" · "+esc(stLabel(P)):""}</small></span><span class="rv"><b class="num">${money(puTotal(pu))}</b><small class="${ok?"pos":""}">${ok?t("lista"):t("en camino")}</small></span></a></li>`}).join("")}</ul>`:`<div class="empty sm">${OI.buy}<p>${t("Nada por registrar.")}</p></div>`}</section>
+ <section class="card"><header class="ch"><h2>${OI.inv}${t("Inventario")}</h2><a class="lk" href="#/inventario">${t("Ver inventario")} ${I.arrow}</a></header><div class="mg invm">${[[t("Productos"),T.n],[t("Unidades"),intf(T.units)],[t("Valor a costo"),money(T.value)],[t("Existencia baja"),T.low]].map(([l,v],i)=>`<div class="m ${i===3&&T.low?"bad":""}"><small>${l}</small><b class="num">${v}</b></div>`).join("")}</div></section></div>`}
 function stPill(P){const i=stIdx(P);return`<span class="st st${P.status==="cancelada"?"x":i}">${esc(stLabel(P))}</span>`}
 function impTable(list){
  return`<div class="tw"><table class="tbl"><thead><tr><th>${t("Importación")}</th><th>${t("Proveedor")}</th><th>${t("Etapa")}</th><th class="r">FOB</th><th class="r">${t("Costo en bodega")}</th><th class="r">${t("Ganancia est.")}</th><th class="r">${t("Llegada")}</th></tr></thead><tbody>
@@ -289,12 +295,19 @@ function segTab(P){
  return`<section class="sec"><header><span class="sn">${I.arrow}</span><div><h3>${t("Etapa: {0}",esc(stLabel(P)))}</h3><p>${x?t("Esta importación está cancelada."):nx?t(why[nx[0]]):t("Importación completa.")}</p></div>
   <div class="tacts">${!x&&i>0?`<button class="btn ghost sm" data-a="stBack">${I.back}${t("Regresar etapa")}</button>`:""}${!x&&nx?`<button class="btn pri sm" data-a="stNext">${I.arrow}${t("Pasar a «{0}»",t(nx[1]))}</button>`:""}${x?`<button class="btn ghost sm" data-a="unCancel">${t("Reactivar")}</button>`:P.status!=="recibida"?`<button class="btn ghost sm danger" data-a="cancel">${t("Cancelar importación")}</button>`:""}</div></header>
   <div class="grid">${fld(t("Orden de compra"),inp("po",P.po,{ph:t("Se asigna al pasar a «Orden de compra»"),max:30}))}${fld(t("Factura del proveedor (monto a pagar)"),mon("invoice",P.invoice,money(invoiceTotal(P)).replace(DB.cfg.currency,""))+`<small class="hint">${num(P.disc)>0?t("Si lo dejas vacío se usa el FOB con descuento del costeo."):t("Si lo dejas vacío se usa el FOB del costeo.")}</small>`)}</div></section>
+ ${puBox(P)}
  <section class="sec"><header><span class="sn">${I.ship}</span><div><h3>${t("Embarque")}</h3><p>${t("Datos de la naviera para seguir el contenedor.")}</p></div></header>
   <div class="grid">${fld(t("Naviera"),inp("ship.line",s.line,{ph:t("Ej. Maersk, MSC, CMA CGM"),max:60}))}${fld(t("N.º de BL"),inp("ship.bl",s.bl,{max:40,ph:"Bill of lading"}))}${fld(t("N.º de contenedor"),inp("ship.cont",s.cont,{max:20,ph:t("Ej. MSKU1234567")}))}
    ${fld(t("Estado del embarque"),`<select class="in" data-k="ship.state"><option value="">${t("Sin estado")}</option>${SHIP_ST.map(z=>`<option value="${z}" ${s.state===z?"selected":""}>${t(z)}</option>`).join("")}</select>`)}
    ${fld(t("Salida (ETD)"),inp("ship.etd",s.etd,{type:"date"}))}${fld(t("Llegada estimada (ETA)"),inp("ship.eta",s.eta,{type:"date"}))}${fld(t("Llegada real"),inp("ship.arrived",s.arrived,{type:"date"}))}</div></section>
  <section class="sec"><header><span class="sn">${I.cal}</span><div><h3>${t("Historial")}</h3></div></header><ul class="hist">${(P.hist||[]).slice().reverse().map(h=>`<li><i></i><b>${esc(t((STAGES.find(z=>z[0]===h.s)||[0,h.s==="cancelada"?"Cancelada":h.s])[1]))}</b><small>${new Date(h.at).toLocaleString(LOC(),{dateStyle:"medium",timeStyle:"short"})}</small></li>`).join("")}</ul></section>`;
 }
+/* compra e inventario de esta importación */
+function puBox(P){const pu=DB.purchases.find(x=>x.importId===P.id);if(P.status==="cancelada")return"";
+ const n=pu&&pu.status==="registrada"?pu.lines.reduce((a,l)=>a+(num(l.qty)||0),0):0;
+ return`<section class="sec pubox"><header><span class="sn">${OI.buy}</span><div><h3>${t("Compra e inventario")}</h3><p>${!pu?t("Al aprobar la importación se crea su compra internacional en Compras."):pu.status==="registrada"?t("Compra {0} registrada · {1} unidades entraron al inventario.",esc(pu.num),intf(n)):P.status==="recibida"?t("La compra {0} está lista para registrar.",esc(pu.num)):t("Compra {0} creada. Se registra cuando la importación esté «Recibida».",esc(pu.num))}</p></div>
+ ${pu?`<a class="btn ${P.status==="recibida"&&pu.status==="pendiente"?"pri":""} sm" href="#/compra/${pu.id}">${OI.buy}${pu.status==="registrada"?t("Ver compra"):P.status==="recibida"?t("Registrar compra"):t("Ver compra")}</a>`:""}</header></section>`}
+
 /* ---------- Pagos ---------- */
 const PMI={"Transferencia":ic('<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>'),"Carta de crédito":ic('<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h3"/><circle cx="16" cy="17" r="1.6"/>'),"Tarjeta":ic('<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>'),"Efectivo":I.cash,"Otro":ic('<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>')};
 const pIcon=m=>PMI[m]||PMI["Otro"];
@@ -489,7 +502,7 @@ document.addEventListener("click",e=>{
  if(a==="tcopy"){navigator.clipboard.writeText(tText(P,b.dataset.t)).then(()=>toast(t("Tabla copiada")),()=>toast(t("No se pudo copiar")));return}
  if(a==="twa"){window.open("https://wa.me/?text="+encodeURIComponent(tText(P,b.dataset.t)),"_blank","noopener");return}
  if(a==="txls")return xlsxOne(P,b.dataset.t);
- if(a==="stNext"||a==="stBack"){const i=stIdx(P)+(a==="stNext"?1:-1),s=STAGES[i][0];P.status=s;(P.hist=P.hist||[]).push({s,at:new Date().toISOString()});if(s==="orden"&&!P.po)P.po=nextNum("PO");if(s==="recibida"&&P.ship&&!P.ship.arrived)P.ship.arrived=today();touch(P);render();toast(t("Etapa: {0}",t(STAGES[i][1])));return}
+ if(a==="stNext"||a==="stBack"){const i=stIdx(P)+(a==="stNext"?1:-1),s=STAGES[i][0];P.status=s;(P.hist=P.hist||[]).push({s,at:new Date().toISOString()});if(s==="orden"&&!P.po)P.po=nextNum("PO");if(s==="recibida"&&P.ship&&!P.ship.arrived)P.ship.arrived=today();touch(P);render();const cp=DB.purchases.find(x=>x.importId===P.id);toast(s==="aprobada"&&cp&&a==="stNext"?t("Aprobada · pasó a Compras como {0}",cp.num):s==="recibida"&&cp&&cp.status==="pendiente"?t("Recibida · la compra {0} está lista para registrar",cp.num):t("Etapa: {0}",t(STAGES[i][1])));return}
  if(a==="cancel"){confirmBox(t("Cancelar importación"),t("Quedará marcada como cancelada. Puedes reactivarla después."),()=>{P.prev=P.status;P.status="cancelada";P.hist.push({s:"cancelada",at:new Date().toISOString()});touch(P);render()},t("Cancelar importación"));return}
  if(a==="unCancel"){P.status=P.prev||"analisis";P.hist.push({s:P.status,at:new Date().toISOString()});touch(P);render();return}
  if(a==="addPay")return payForm(P);
@@ -510,7 +523,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"){const r=e.target.clo
 onSaved=ok=>{const s=$("#saveSt"),d=$("#saveDot");if(s)s.innerHTML=ok?`${I.check}${t("Guardado en este equipo")}`:t("No se pudo guardar");if(d)d.classList.toggle("bad",!ok);if(s){s.classList.remove("blink");void s.offsetWidth;s.classList.add("blink")}};
 const had=load();
 setLang(DB.cfg.lang||((navigator.language||"es").toLowerCase().startsWith("en")?"en":"es"));
-if(!had){seedDemo();if(LANG==="en")DB.cfg.company=t("Mi empresa importadora")}
+if(!had){seedDemo();seedOps();if(LANG==="en")DB.cfg.company=t("Mi empresa importadora")}
 window.addEventListener("hashchange",route);
 route();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
