@@ -283,3 +283,23 @@ input[type=date].in::-webkit-calendar-picker-indicator{filter:invert(.85)}
 .tbl.mini th:nth-child(3),.tbl.mini td:nth-child(3){width:104px}
 .tbl.mini th:nth-child(5),.tbl.mini td:nth-child(5){width:140px}
 .chartrow .bars{max-height:300px}
+/* indicadores del inicio como botones */
+.kbtn{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;transition:transform .2s var(--ease),border-color .2s ease,box-shadow .2s ease}
+.kbtn .kgo{position:absolute;right:14px;top:14px;color:var(--mut);opacity:.6;transition:transform .2s var(--ease),opacity .2s ease,color .2s ease}
+.kbtn .kgo svg{width:16px;height:16px}
+.kbtn:active{transform:scale(.98)}
+.kbtn:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+@media (hover:hover) and (pointer:fine){.kbtn:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.6);box-shadow:0 0 26px -8px rgba(34,211,238,.6),var(--sh)}.kbtn:hover .kgo{opacity:1;color:var(--cy);transform:translateX(3px)}}
+.ksheet{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:min(56vh,460px);overflow:auto}
+.ksheet li{animation:pin .35s var(--ease) both;animation-delay:var(--d)}
+.ksheet a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;text-decoration:none;color:inherit;background:rgba(120,175,245,.06);border:1px solid var(--line);transition:border-color .16s ease,background-color .16s ease}
+.ksheet a:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.08)}
+.ks-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ks-t b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ks-t small{color:var(--mut);font-size:12.5px}
+.kshare,.ksheet .pbar{display:block;height:6px;border-radius:6px;background:rgba(120,175,245,.14);overflow:hidden;margin-top:3px}
+.kshare i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#1D4ED8,#22D3EE);transform-origin:left}
+.ks-v{flex:none;display:flex;align-items:center;gap:8px}.ks-v b{font-family:var(--disp);font-size:18px}.ks-v svg{color:var(--mut);width:16px}
+.ksum{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding:14px 16px;border-radius:14px;background:radial-gradient(120% 140% at 100% 0,rgba(29,95,168,.6) 0,rgba(6,22,48,.92) 65%);border:1px solid rgba(56,189,248,.3)}
+.ksum b{font-family:var(--disp);font-size:24px}
+@media (prefers-reduced-motion:reduce){.ksheet li{animation:none}}

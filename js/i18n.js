@@ -584,5 +584,14 @@ const EN={
 "margen {0}%":"margin {0}%",
 "{0} en total":"{0} in total",
 "valor de factura":"invoice value",
-"a proveedores":"to suppliers"
+"a proveedores":"to suppliers",
+"ver detalle":"view details",
+"Valor de factura de cada importación activa.":"Invoice value of each active import.",
+"Total FOB":"Total FOB",
+"FOB + flete + DAI + IVA + gastos locales, con la ganancia estimada de cada una.":"FOB + freight + duty + VAT + local costs, with each one's estimated profit.",
+"Saldo con el proveedor de cada importación. Toca una para registrar el pago.":"Balance owed to the supplier for each import. Tap one to record the payment.",
+"Saldo total":"Total balance",
+"No hay saldos pendientes con proveedores.":"Nothing owed to suppliers.",
+"No hay importaciones activas.":"No active imports.",
+"Cerrar":"Close"
 };
