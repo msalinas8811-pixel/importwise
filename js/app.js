@@ -329,12 +329,40 @@ function tText(P,k){const{rows,T}=C(P),U=used(rows),d=num(P.disc)||0,X=[`*${t("C
  X.push(`*${t("Tabla con descuento del proveedor")} (${d}%)*`,"");U.forEach((r,i)=>X.push(`${i+1}. ${r.name||"—"} × ${r.q}`,`   FOB ${money(r.fobT)} → ${t("con desc.")} ${money(r.fobD)}`,`   ${t("Costo unitario en bodega")} ${money(r.unitD)} · ${t("Precio de venta")} ${money(r.saleD)} · ${t("Ganancia total")} ${money(r.profitD)}`));
  X.push("",`${t("Costo total en bodega")}: ${money(T.landedD)} · ${t("Ahorro en DAI + IVA")}: ${money((T.dai+T.iva)-(T.daiD+T.ivaD))}`,`*${t("Ganancia final")} ${money(T.profitD)} · ${t("Margen")} ${(T.marginD||0).toFixed(2)}%*`);return X.join("\n")}
 
+/* ---------- Validación del flujo ----------
+   Qué le falta a una importación para pasar a la etapa siguiente. f = campo a enfocar, tab = pestaña */
+function needs(P,next){const L=[],c=P.container||{},s=P.ship||{};
+ if(next==="aprobada"){
+  if(!String(P.desc||"").trim())L.push({l:t("Descripción de la importación"),tab:"cost",f:'[data-k="desc"]'});
+  if(!P.supplierId)L.push({l:t("Proveedor"),tab:"cost",f:'[data-k="supplierId"]'});
+  if(!c.size||(c.size==="other"&&!(num(c.cbm)>0)))L.push({l:t("Tipo de contenedor"),tab:"cost",f:c.size==="other"?'[data-k="container.cbm"]':".ctp"});
+  const ok=(P.lines||[]).filter(l=>String(l.name||"").trim()&&num(l.qty)>0&&num(l.fob)>0&&num(l.cbm)>0);
+  if(!ok.length){const l=(P.lines||[])[0]||{},i=0,f=!String(l.name||"").trim()?"name":!(num(l.qty)>0)?"qty":!(num(l.fob)>0)?"fob":"cbm";
+   L.push({l:t("Al menos un producto con nombre, cantidad, FOB unitario y CBM"),tab:"cost",f:`[data-k="lines.${i}.${f}"]`})}
+  (P.lines||[]).forEach((l,i)=>{const any=String(l.name||"").trim()||num(l.qty)||num(l.fob)||num(l.cbm);if(!any||!ok.length)return;
+   const miss=[!String(l.name||"").trim()&&t("nombre"),!(num(l.qty)>0)&&t("cantidad"),!(num(l.fob)>0)&&"FOB",!(num(l.cbm)>0)&&"CBM"].filter(Boolean);
+   if(miss.length)L.push({l:t("Producto {0}: falta {1}",i+1,miss.join(", ")),tab:"cost",f:`[data-k="lines.${i}.${!String(l.name||"").trim()?"name":!(num(l.qty)>0)?"qty":!(num(l.fob)>0)?"fob":"cbm"}"]`})});
+ }
+ if(next==="transito"){
+  if(!String(s.line||"").trim())L.push({l:t("Naviera"),tab:"seg",f:'[data-k="ship.line"]'});
+  if(!String(s.cont||"").trim()&&!String(s.bl||"").trim())L.push({l:t("N.º de contenedor o de BL"),tab:"seg",f:'[data-k="ship.cont"]'});
+ }
+ return L}
+/* revisa todo lo anterior a la etapa a la que se quiere llegar */
+function needsUpTo(P,i){let L=[];for(let j=1;j<=i;j++)L=L.concat(needs(P,STAGES[j][0]));return L}
+function needsBox(P,L,nx){modal(`<h2>${t("Faltan datos para pasar a «{0}»",t(nx[1]))}</h2><p class="mp">${t("Completa lo siguiente y vuelve a intentarlo:")}</p>
+ <ul class="need">${L.map((x,i)=>`<li><button type="button" data-need="${i}"><span class="nx">${I.x}</span><span>${esc(x.l)}</span>${I.arrow}</button></li>`).join("")}</ul>
+ <div class="mact"><span class="sp"></span><button class="btn ghost" data-a="close">${t("Cerrar")}</button><button class="btn pri" data-need="0">${t("Ir a completar")}</button></div>`);
+ $$(".mod [data-need]").forEach(b=>b.onclick=()=>{const x=L[+b.dataset.need];closeModal();goField(P,x)})}
+function goField(P,x){V.tab=x.tab;go(`#/imp/${P.id}/${x.tab}`);setTimeout(()=>{const el=$(x.f);if(!el)return;el.scrollIntoView({behavior:RM()?"auto":"smooth",block:"center"});const box=el.closest(".f,.ctp")||el;box.classList.add("err");setTimeout(()=>box.classList.remove("err"),2400);if(el.focus)el.focus({preventScroll:true})},120)}
+
 /* ---------- Seguimiento ---------- */
 function segTab(P){
  const i=stIdx(P),x=P.status==="cancelada",s=P.ship||(P.ship={}),nx=STAGES[i+1];
  const why={aprobada:"Revisaste costos y rentabilidad: queda autorizada para comprar.",orden:"Se crea la orden de compra con número único.",transito:"Escribe los datos del embarque cuando salga del puerto.",aduana:"El contenedor llegó y está en trámite de aduana.",recibida:"La mercadería llegó a tu bodega."};
+ const miss=!x&&nx?needsUpTo(P,i+1):[];
  return`<section class="sec"><header><span class="sn">${I.arrow}</span><div><h3>${t("Etapa: {0}",esc(stLabel(P)))}</h3><p>${x?t("Esta importación está cancelada."):nx?t(why[nx[0]]):t("Importación completa.")}</p></div>
-  <div class="tacts">${!x&&i>0?`<button class="btn ghost sm" data-a="stBack">${I.back}${t("Regresar etapa")}</button>`:""}${!x&&nx?`<button class="btn pri sm" data-a="stNext">${I.arrow}${t("Pasar a «{0}»",t(nx[1]))}</button>`:""}${x?`<button class="btn ghost sm" data-a="unCancel">${t("Reactivar")}</button>`:P.status!=="recibida"?`<button class="btn ghost sm danger" data-a="cancel">${t("Cancelar importación")}</button>`:""}</div></header>
+  <div class="tacts">${!x&&i>0?`<button class="btn ghost sm" data-a="stBack">${I.back}${t("Regresar etapa")}</button>`:""}${!x&&nx?`<button class="btn pri sm" data-a="stNext">${I.arrow}${t("Pasar a «{0}»",t(nx[1]))}</button>`:""}${x?`<button class="btn ghost sm" data-a="unCancel">${t("Reactivar")}</button>`:P.status!=="recibida"?`<button class="btn ghost sm danger" data-a="cancel">${t("Cancelar importación")}</button>`:""}</div></header>${miss.length?`<div class="needbox"><b>${I.info}${t("Para pasar a «{0}» falta:",t(nx[1]))}</b><ul>${miss.map((m,j)=>`<li><button type="button" class="lk sm" data-goneed="${j}">${esc(m.l)} ${I.arrow}</button></li>`).join("")}</ul></div>`:""}
   <div class="grid">${fld(t("Orden de compra"),inp("po",P.po,{ph:t("Se asigna al pasar a «Orden de compra»"),max:30}))}${fld(t("Factura del proveedor (monto a pagar)"),mon("invoice",P.invoice,money(invoiceTotal(P)).replace(DB.cfg.currency,""))+`<small class="hint">${num(P.disc)>0?t("Si lo dejas vacío se usa el FOB con descuento del costeo."):t("Si lo dejas vacío se usa el FOB del costeo.")}</small>`)}</div></section>
  ${puBox(P)}
  <section class="sec"><header><span class="sn">${I.ship}</span><div><h3>${t("Embarque")}</h3><p>${t("Datos de la naviera para seguir el contenedor.")}</p></div></header>
@@ -359,12 +387,12 @@ function paySummary(P){const tt=invoiceTotal(P),p=paid(P),bal=tt-p,pc=tt?p/tt:0,
    <dl><div><dt>${t("Factura del proveedor")}</dt><dd class="num">${money(tt)}</dd></div><div><dt>${t("Pagado")}</dt><dd class="num">${money(p)}</dd></div><div><dt>${t("Pagos")}</dt><dd class="num">${(P.payments||[]).filter(x=>num(x.amount)>0).length}</dd></div></dl></div></div>
  <p class="hint">${num(P.disc)>0?t("El monto viene del FOB con descuento del costeo o de la factura que escribas en Seguimiento."):t("El monto viene del FOB del costeo o de la factura que escribas en Seguimiento.")}</p>`}
 function payTab(P){const L=(P.payments||[]).map((x,i)=>({...x,i})).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
- return`<section class="sec"><header><span class="sn">${I.cash}</span><div><h3>${t("Pagos al proveedor")}</h3><p>${t("Anticipos y saldos de la factura de compra.")}</p></div><button class="btn pri sm" data-a="addPay">${I.plus}${t("Registrar pago")}</button></header><div id="paySum">${paySummary(P)}</div></section>
+ return`<section class="sec"><header><span class="sn">${I.cash}</span><div><h3>${t("Pagos al proveedor")}</h3><p>${t("Anticipos y saldos de la factura de compra.")}</p></div>${stIdx(P)>=2?`<button class="btn pri sm" data-a="addPay">${I.plus}${t("Registrar pago")}</button>`:""}</header>${stIdx(P)<2?`<div class="banner wait">${I.info}<div><b>${t("Aún sin orden de compra")}</b><span>${t("Los pagos al proveedor se registran cuando la importación pasa a «Orden de compra».")}</span></div><a class="btn sm" href="#/imp/${P.id}/seg">${I.arrow}${t("Ir a seguimiento")}</a></div>`:`<div id="paySum">${paySummary(P)}</div>`}</section>
  <section class="sec"><header><span class="sn">${I.cal}</span><div><h3>${t("Historial de pagos")}</h3><p>${t("Toca un pago para editarlo.")}</p></div></header>
  ${L.length?`<ol class="ptl">${L.map((x,k)=>`<li class="${V.newPay===x.id?"new":""}"><button type="button" class="pitem" data-a="editPay" data-i="${x.i}" aria-label="${t("Editar pago {0}",k+1)}">
    <span class="pic">${pIcon(x.method)}</span>
    <span class="pinfo"><small>${t("Pago {0}",k+1)} · ${dLabel(x.date)}</small><b class="num">${money(num(x.amount)||0)}</b><span class="pmeta"><em>${esc(t(x.method||"Otro"))}</em>${x.note?`<span>${esc(x.note)}</span>`:""}</span></span>
-   <span class="pgo">${I.arrow}</span></button></li>`).join("")}</ol>`:`<div class="empty sm">${I.cash}<p>${t("Sin pagos registrados.")}</p><button class="btn pri" data-a="addPay">${I.plus}${t("Registrar pago")}</button></div>`}</section>`;
+   <span class="pgo">${I.arrow}</span></button></li>`).join("")}</ol>`:`<div class="empty sm">${I.cash}<p>${t("Sin pagos registrados.")}</p>${stIdx(P)>=2?`<button class="btn pri" data-a="addPay">${I.plus}${t("Registrar pago")}</button>`:""}</div>`}</section>`;
 }
 function payForm(P,i){
  const ed=i!=null,x=ed?P.payments[i]:{date:today(),amount:"",method:"Transferencia",note:""};
@@ -523,6 +551,7 @@ document.addEventListener("change",e=>{const el=e.target;
 document.addEventListener("click",e=>{
  const lg=e.target.closest("[data-lang]");if(lg){DB.cfg.lang=lg.dataset.lang;setLang(lg.dataset.lang);persist(true);V.prev=V.route;cvFirst=false;render();return}
  const o=e.target.closest("tr[data-open]");if(o&&!e.target.closest("a,button,input")){go("#/imp/"+o.dataset.open);return}
+ const gn=e.target.closest("[data-goneed]");if(gn){const P=P_(),L=needsUpTo(P,stIdx(P)+1);goField(P,L[+gn.dataset.goneed]);return}
  const kb=e.target.closest("[data-kpi]");if(kb){kpiSheet(kb.dataset.kpi);return}
  const f=e.target.closest("[data-f]");if(f){V.filter=f.dataset.f;render();return}
  const ct=e.target.closest("[data-cont]");if(ct){const P=P_();P.container={...P.container,size:ct.dataset.cont};touch(P);cvFirst=true;render();return}
@@ -544,10 +573,12 @@ document.addEventListener("click",e=>{
  if(a==="tcopy"){navigator.clipboard.writeText(tText(P,b.dataset.t)).then(()=>toast(t("Tabla copiada")),()=>toast(t("No se pudo copiar")));return}
  if(a==="twa"){window.open("https://wa.me/?text="+encodeURIComponent(tText(P,b.dataset.t)),"_blank","noopener");return}
  if(a==="txls")return xlsxOne(P,b.dataset.t);
- if(a==="stNext"||a==="stBack"){const i=stIdx(P)+(a==="stNext"?1:-1),s=STAGES[i][0];P.status=s;(P.hist=P.hist||[]).push({s,at:new Date().toISOString()});if(s==="orden"&&!P.po)P.po=nextNum("PO");if(s==="recibida"&&P.ship&&!P.ship.arrived)P.ship.arrived=today();touch(P);render();const cp=DB.purchases.find(x=>x.importId===P.id);toast(s==="aprobada"&&cp&&a==="stNext"?t("Aprobada · pasó a Compras como {0}",cp.num):s==="recibida"&&cp&&cp.status==="pendiente"?t("Recibida · la compra {0} está lista para registrar",cp.num):t("Etapa: {0}",t(STAGES[i][1])));return}
+ if(a==="stNext"||a==="stBack"){const i=stIdx(P)+(a==="stNext"?1:-1),s=STAGES[i][0];
+  if(a==="stNext"){const L=needsUpTo(P,i);if(L.length){needsBox(P,L,STAGES[i]);return}}
+ P.status=s;(P.hist=P.hist||[]).push({s,at:new Date().toISOString()});if(s==="orden"&&!P.po)P.po=nextNum("PO");if(s==="recibida"&&P.ship&&!P.ship.arrived)P.ship.arrived=today();touch(P);render();const cp=DB.purchases.find(x=>x.importId===P.id);toast(s==="aprobada"&&cp&&a==="stNext"?t("Aprobada · pasó a Compras como {0}",cp.num):s==="recibida"&&cp&&cp.status==="pendiente"?t("Recibida · la compra {0} está lista para registrar",cp.num):t("Etapa: {0}",t(STAGES[i][1])));return}
  if(a==="cancel"){confirmBox(t("Cancelar importación"),t("Quedará marcada como cancelada. Puedes reactivarla después."),()=>{P.prev=P.status;P.status="cancelada";P.hist.push({s:"cancelada",at:new Date().toISOString()});touch(P);render()},t("Cancelar importación"));return}
  if(a==="unCancel"){P.status=P.prev||"analisis";P.hist.push({s:P.status,at:new Date().toISOString()});touch(P);render();return}
- if(a==="addPay")return payForm(P);
+ if(a==="addPay"){if(stIdx(P)<2){toast(t("Los pagos se registran cuando la importación tiene orden de compra."));return}return payForm(P)}
  if(a==="editPay")return payForm(P,+b.dataset.i);
  if(a==="rmPay"){const i=+b.dataset.i,x=P.payments[i];confirmBox(t("Eliminar pago"),t("Se borrará el pago de {0} del {1}.",money(num(x.amount)||0),dLabel(x.date)),()=>{P.payments.splice(i,1);touch(P);render();toast(t("Pago eliminado"))});return}
  if(a==="addDoc"){(P.docs=P.docs||[]).push({label:"",url:""});touch(P);render();const L=$$('[data-k$=".label"]');L[L.length-1].focus();return}

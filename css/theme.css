@@ -303,3 +303,21 @@ input[type=date].in::-webkit-calendar-picker-indicator{filter:invert(.85)}
 .ksum{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding:14px 16px;border-radius:14px;background:radial-gradient(120% 140% at 100% 0,rgba(29,95,168,.6) 0,rgba(6,22,48,.92) 65%);border:1px solid rgba(56,189,248,.3)}
 .ksum b{font-family:var(--disp);font-size:24px}
 @media (prefers-reduced-motion:reduce){.ksheet li{animation:none}}
+/* validación del flujo */
+.need{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.need button{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid rgba(248,113,113,.35);background:var(--badS);color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer;transition:border-color .16s ease,background-color .16s ease}
+.need button span:nth-child(2){flex:1}
+.need button:hover{border-color:var(--bad)}
+.need .nx{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(248,113,113,.25);color:#FCA5A5}
+.need .nx svg{width:14px;height:14px}
+.need button>svg:last-child{width:16px;color:var(--mut)}
+.needbox{margin:12px 0 4px;padding:14px 16px;border-radius:14px;background:var(--warnS);border:1px solid rgba(251,191,36,.35)}
+.needbox>b{display:flex;align-items:center;gap:8px;color:#FCD34D;font-size:14px}
+.needbox>b svg{width:18px;height:18px}
+.needbox ul{margin:8px 0 0;padding:0 0 0 26px;display:flex;flex-direction:column;gap:2px}
+.needbox .lk{color:var(--ink)}
+.f.err .in,.f.err .mi,.f.err select,.ctp.err .ctb{border-color:var(--bad)!important;box-shadow:0 0 0 3px rgba(248,113,113,.25)!important}
+.f.err,.ctp.err{animation:shake .4s var(--ease)}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){.f.err,.ctp.err{animation:none}}
+.needbox .lk{text-align:left;justify-content:flex-start;display:inline;line-height:1.4}.needbox .lk svg{display:inline;vertical-align:-3px;margin-left:4px}

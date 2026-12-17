@@ -593,5 +593,19 @@ const EN={
 "Saldo total":"Total balance",
 "No hay saldos pendientes con proveedores.":"Nothing owed to suppliers.",
 "No hay importaciones activas.":"No active imports.",
-"Cerrar":"Close"
+"Cerrar":"Close",
+"Tipo de contenedor":"Container type",
+"Al menos un producto con nombre, cantidad, FOB unitario y CBM":"At least one product with name, quantity, unit FOB and CBM",
+"Producto {0}: falta {1}":"Product {0}: missing {1}",
+"nombre":"name",
+"cantidad":"quantity",
+"N.º de contenedor o de BL":"Container or B/L number",
+"Faltan datos para pasar a «{0}»":"Missing details to move to “{0}”",
+"Completa lo siguiente y vuelve a intentarlo:":"Complete the following and try again:",
+"Ir a completar":"Go complete it",
+"Para pasar a «{0}» falta:":"To move to “{0}” you still need:",
+"Los pagos se registran cuando la importación tiene orden de compra.":"Payments are recorded once the import has a purchase order.",
+"Aún sin orden de compra":"No purchase order yet",
+"Los pagos al proveedor se registran cuando la importación pasa a «Orden de compra».":"Supplier payments are recorded once the import moves to “Purchase order”.",
+"Ir a seguimiento":"Go to tracking"
 };
