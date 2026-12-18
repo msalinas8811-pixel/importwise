@@ -390,3 +390,4 @@ input[type=date].in::-webkit-calendar-picker-indicator{filter:invert(.85)}
 @media (max-width:1100px) and (max-height:500px) and (orientation:landscape){.hstat .port{aspect-ratio:auto;min-width:0;min-height:220px}.hstat>*{min-width:0}}
 .hstat>*{min-width:0}
 .ch{gap:10px}.ch h2{min-width:0}.ch .lk{white-space:nowrap;flex:none}
+.mi.lock{background:rgba(11,37,64,.04);border-style:dashed}.mi.lock .in{color:var(--ok);font-weight:700}.seg2.term button{min-width:64px;font-weight:800}
