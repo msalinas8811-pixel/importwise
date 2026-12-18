@@ -123,6 +123,10 @@ const HI={sun:ic('<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22
  calc:ic('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/>'),
  chart:ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
  up:ic('<path d="M12 19V5M6 11l6-6 6 6"/>')};
+const FI={act:ic('<path d="M3 12h4l3-7 4 14 3-7h4"/>'),all:ic('<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>'),
+ x:ic('<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>'),clock:ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')};
+/* botón de filtro con ícono, nombre y cantidad */
+const fchip=(attr,k,on,icon,label,n,tone)=>`<button type="button" class="fchip ${tone||""} ${on?"on":""}" ${attr}="${k}" role="tab" aria-selected="${on}"><span class="fi">${icon}</span><span class="fl">${label}</span><em>${n}</em></button>`;
 const STI={analisis:HI.calc,aprobada:I.check,orden:HI.doc,transito:I.ship,aduana:HI.shield,recibida:HI.whs};
 function greet(){const h=new Date().getHours();return h<12?[t("Buenos días"),HI.sun]:h<19?[t("Buenas tardes"),HI.sun]:[t("Buenas noches"),HI.moon]}
 function fobChart(){const now=new Date(),M=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);M.push({k:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),l:d.toLocaleDateString(LOC(),{month:"short"}).replace(".",""),v:0})}
@@ -185,12 +189,12 @@ function impTable(list){
 
 /* ---------- Lista de importaciones ---------- */
 function listView(){
- const F=[["activas","Activas",isActive],["todas","Todas",()=>true],...STAGES.map(([k,l])=>[k,l,P=>P.status===k]),["cancelada","Canceladas",P=>P.status==="cancelada"]];
+ const F=[["activas","Activas",isActive,FI.act,"t-cy"],["todas","Todas",()=>true,FI.all,"t-sl"],...STAGES.map(([k,l],j)=>[k,l,P=>P.status===k,STI[k],"t-s"+j]),["cancelada","Canceladas",P=>P.status==="cancelada",FI.x,"t-x"]];
  const f=F.find(x=>x[0]===V.filter)||F[0],q=V.q.toLowerCase().trim();
  const list=DB.imports.filter(f[2]).filter(P=>!q||[P.desc,P.num,P.po,supName(P.supplierId),P.ship&&P.ship.bl,P.ship&&P.ship.cont].join(" ").toLowerCase().includes(q)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  return`<div class="phead"><div><h1>${t("Importaciones")}</h1><p class="psub">${t("Costeo y seguimiento de cada embarque")}</p></div><button class="btn pri newb" data-a="new">${NEWI}${t("Nueva importación")}</button></div>
  <div class="tools"><label class="srch glass">${I.search}<input id="q" type="search" placeholder="${t("Buscar por descripción, número, proveedor, BL o contenedor")}" value="${esc(V.q)}" aria-label="${t("Buscar importaciones")}"></label></div>
- <div class="chips" role="tablist">${F.map(([k,l,fn])=>{const n=DB.imports.filter(fn).length;return`<button role="tab" aria-selected="${V.filter===k}" class="${V.filter===k?"on":""}" data-f="${k}">${t(l)}<em>${n}</em></button>`}).join("")}</div>
+ <div class="fgrid" role="tablist" aria-label="${t("Filtrar por etapa")}">${F.map(([k,l,fn,icn,tone])=>fchip("data-f",k,V.filter===k,icn,t(l),DB.imports.filter(fn).length,tone)).join("")}</div>
  <section class="card flush">${list.length?impTable(list)+`<ul class="mcards">${list.map(P=>{const{T}=C(P);return`<li><a href="#/imp/${P.id}"><div class="mc1"><b>${esc(impName(P))}</b>${stPill(P)}</div><small>${esc(P.num||t("Borrador"))} · ${esc(supName(P.supplierId)||t("Sin proveedor"))}</small><div class="mc2"><span><small>${t("Costo en bodega")}</small><b class="num">${money(T.landed)}</b></span><span><small>${t("Ganancia est.")}</small><b class="num ${T.profit<0?"neg":"pos"}">${money(T.profit)}</b></span><span><small>${t("Llegada")}</small><b>${P.ship&&P.ship.eta?dLabel(P.ship.eta):"—"}</b></span></div></a></li>`}).join("")}</ul>`:`<div class="empty">${I.search}<p>${q?t("Ninguna importación coincide con la búsqueda."):t("No hay importaciones en esta etapa.")}</p></div>`}</section>`;
 }
 

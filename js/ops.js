@@ -65,7 +65,7 @@ function comprasView(){syncPurchases();
  const pend=DB.purchases.filter(x=>x.status==="pendiente"),ready=pend.filter(canRegister);
  return`<div class="phead"><div><h1>${t("Compras")}</h1><p class="psub">${t("Las importaciones aprobadas llegan aquí; al registrarlas pasan al inventario.")}</p></div><button class="btn pri" data-op="newLocal">${OI.shop}${t("Nueva compra local")}</button></div>
  <section class="kpis k3">${[[t("Por registrar"),pend.length,t("{0} listas para registrar",ready.length),ready.length?"warn":""],[t("Compras registradas"),DB.purchases.filter(x=>x.status==="registrada").length,t("en el historial"),""],[t("Total registrado"),money(DB.purchases.filter(x=>x.status==="registrada").reduce((a,x)=>a+puTotal(x),0)),t("a costo puesto en bodega"),"ok"]].map(([l,v,s,c])=>`<div class="kpi ${c}"><small>${l}</small><b class="num">${v}</b><span>${s}</span></div>`).join("")}</section>
- <div class="chips" role="tablist">${F.map(([k,l,fn])=>`<button role="tab" aria-selected="${f[0]===k}" class="${f[0]===k?"on":""}" data-pf="${k}">${l}<em>${DB.purchases.filter(fn).length}</em></button>`).join("")}</div>
+ <div class="fgrid f4" role="tablist" aria-label="${t("Filtrar compras")}">${F.map(([k,l,fn],j)=>fchip("data-pf",k,f[0]===k,[FI.clock,I.ship,OI.shop,FI.all][j],l,DB.purchases.filter(fn).length,["t-s4","t-s3","t-s5","t-sl"][j])).join("")}</div>
  ${L.length?`<div class="plist">${L.map(pu=>{const P=puImp(pu),ok=canRegister(pu);return`<a class="pcard2 ${ok?"ready":""}" href="#/compra/${pu.id}">
   <span class="pc-ic ${pu.type}">${pu.type==="intl"?I.ship:OI.shop}</span>
   <span class="pc-main"><span class="pc-top"><b class="num">${esc(pu.num)}</b>${typeBadge(pu)}${pPill(pu)}</span>

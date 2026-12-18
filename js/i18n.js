@@ -629,5 +629,7 @@ const EN={
 "Cambiar a CIF":"Switch to CIF",
 "El precio CIF ya incluye el flete, así que se quitará el flete internacional de {0} para no cobrarlo dos veces.":"The CIF price already includes freight, so the {0} international freight will be removed so it isn't charged twice.",
 "Compra CIF: el flete ya va incluido en el precio":"CIF purchase: freight is included in the price",
-"Compra FOB: escribe el flete internacional en el paso 2":"FOB purchase: enter the international freight in step 2"
+"Compra FOB: escribe el flete internacional en el paso 2":"FOB purchase: enter the international freight in step 2",
+"Filtrar por etapa":"Filter by stage",
+"Filtrar compras":"Filter purchases"
 };
